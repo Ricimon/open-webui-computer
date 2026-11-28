@@ -168,15 +168,17 @@
 					<label class="text-xs text-gray-600 dark:text-gray-400" for="reasoning-level">
 						{$t('admin.reasoningLevel')}
 					</label>
-					<select
-						id="reasoning-level"
-						bind:value={reasoningLevel}
-						class="mt-1 w-32 h-7 px-2 rounded-lg text-xs bg-gray-100 dark:bg-white/6 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-white/8 outline-none focus:border-blue-400 dark:focus:border-blue-500 transition-colors"
-					>
-						{#each reasoningLevelOptions as level}
-							<option value={level.value}>{level.label}</option>
-						{/each}
-					</select>
+					<div class="mt-1">
+						<select
+							id="reasoning-level"
+							bind:value={reasoningLevel}
+							class="w-32 h-7 px-2 rounded-lg text-xs bg-gray-100 dark:bg-white/6 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-white/8 outline-none focus:border-blue-400 dark:focus:border-blue-500 transition-colors"
+						>
+							{#each reasoningLevelOptions as level}
+								<option value={level.value}>{level.label}</option>
+							{/each}
+						</select>
+					</div>
 					<p class="text-[0.6875rem] text-gray-400 dark:text-gray-600 mt-0.5">
 						{$t('admin.reasoningLevelHint')}
 					</p>
