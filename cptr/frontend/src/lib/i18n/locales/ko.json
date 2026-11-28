@@ -943,6 +943,8 @@
 	"admin.compactTokenThreshold": "토큰 임계값",
 	"admin.compactTokenThresholdUnit": "토큰",
 	"admin.compactTokenThresholdHint": "예상 컨텍스트가 이 제한을 초과하면 이전 메시지가 요약됩니다. 기본값: 80,000.",
+	"admin.reasoningLevel": "추론 수준",
+	"admin.reasoningLevelHint": "새 채팅의 기본 추론 수준입니다.",
 	"onboarding.welcomeTitle": "어디서든 내 컴퓨터",
 	"onboarding.welcomeDesc": "어떤 기기에서든 머신을 코딩, 관리, 제어하세요.",
 	"onboarding.getStarted": "시작하기 →",

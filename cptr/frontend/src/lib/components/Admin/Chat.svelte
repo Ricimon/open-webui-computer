@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { getAdminConfig, updateConfig } from '$lib/apis/admin';
+	import type { ReasoningLevel } from '$lib/apis/chat';
 	import { t } from '$lib/i18n';
 	import Spinner from '$lib/components/common/Spinner.svelte';
 	import ToggleSwitch from '$lib/components/common/ToggleSwitch.svelte';
@@ -13,6 +14,18 @@
 	let titleGenerationModel = $state<string | null>(null);
 	let contextCompactionModel = $state<string | null>(null);
 	let compactTokenThreshold = $state(80000);
+	let reasoningLevel = $state<ReasoningLevel>('default');
+
+	const REASONING_LEVELS: ReasoningLevel[] = ['default', 'off', 'low', 'medium', 'high', 'xhigh'];
+
+	const reasoningLevelOptions: { value: ReasoningLevel; label: string }[] = $derived([
+		{ value: 'default', label: $t('plusMenu.reasoningDefault') },
+		{ value: 'off', label: $t('plusMenu.reasoningOff') },
+		{ value: 'low', label: $t('plusMenu.reasoningLow') },
+		{ value: 'medium', label: $t('plusMenu.reasoningMedium') },
+		{ value: 'high', label: $t('plusMenu.reasoningHigh') },
+		{ value: 'xhigh', label: $t('plusMenu.reasoningXHigh') }
+	]);
 
 	onMount(async () => {
 		try {
@@ -29,6 +42,10 @@
 					? config['chat.context_compaction.model']
 					: null;
 			compactTokenThreshold = Number(config['chat.compact_token_threshold']) || 80000;
+			reasoningLevel =
+				REASONING_LEVELS.find(
+					(level): level is ReasoningLevel => config['chat.reasoning_level'] === level
+				) ?? 'default';
 		} catch {
 			toast.error($t('admin.failedToLoadConfig'));
 		} finally {
@@ -43,7 +60,8 @@
 				'chat.title_generation.enabled': titleGenerationEnabled,
 				'chat.title_generation.model': titleGenerationModel,
 				'chat.context_compaction.model': contextCompactionModel,
-				'chat.compact_token_threshold': Math.max(10000, Number(compactTokenThreshold) || 80000)
+				'chat.compact_token_threshold': Math.max(10000, Number(compactTokenThreshold) || 80000),
+				'chat.reasoning_level': reasoningLevel
 			});
 			toast.success($t('settings.saved'));
 		} catch {
@@ -144,6 +162,23 @@
 					</div>
 					<p class="text-[0.6875rem] text-gray-400 dark:text-gray-600 mt-0.5">
 						{$t('admin.compactTokenThresholdHint')}
+					</p>
+				</div>
+				<div>
+					<label class="text-xs text-gray-600 dark:text-gray-400" for="reasoning-level">
+						{$t('admin.reasoningLevel')}
+					</label>
+					<select
+						id="reasoning-level"
+						bind:value={reasoningLevel}
+						class="mt-1 w-32 h-7 px-2 rounded-lg text-xs bg-gray-100 dark:bg-white/6 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-white/8 outline-none focus:border-blue-400 dark:focus:border-blue-500 transition-colors"
+					>
+						{#each reasoningLevelOptions as level}
+							<option value={level.value}>{level.label}</option>
+						{/each}
+					</select>
+					<p class="text-[0.6875rem] text-gray-400 dark:text-gray-600 mt-0.5">
+						{$t('admin.reasoningLevelHint')}
 					</p>
 				</div>
 			</div>

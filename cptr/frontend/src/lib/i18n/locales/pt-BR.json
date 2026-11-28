@@ -943,6 +943,8 @@
 	"admin.compactTokenThreshold": "Limite de tokens",
 	"admin.compactTokenThresholdUnit": "tokens de texto",
 	"admin.compactTokenThresholdHint": "Mensagens antigas são resumidas quando o contexto estimado excede este limite. Padrão: 80.000.",
+	"admin.reasoningLevel": "Nível de raciocínio",
+	"admin.reasoningLevelHint": "Nível de raciocínio padrão para novos chats.",
 	"onboarding.welcomeTitle": "Seu computador, de qualquer lugar",
 	"onboarding.welcomeDesc": "Programe, gerencie e controle sua máquina de qualquer dispositivo.",
 	"onboarding.getStarted": "Começar →",

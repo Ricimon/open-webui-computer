@@ -4,6 +4,7 @@
 import { writable, get } from 'svelte/store';
 import { toast } from 'svelte-sonner';
 import { fetchJSON } from '$lib/apis';
+import type { ReasoningLevel } from '$lib/apis/chat';
 import { socketStore } from '$lib/stores/socket.svelte';
 import { activeHomeTab, activeTab, currentWorkspace } from '$lib/stores';
 import { getPathDisplayName, isSupportedWorkspacePath } from '$lib/utils/paths';
@@ -295,14 +296,24 @@ export interface ChatModel {
 
 export const chatModels = writable<ChatModel[]>([]);
 export const defaultModel = writable<string | null>(null);
+export const defaultReasoningLevel = writable<ReasoningLevel>('default');
+
+const REASONING_LEVELS: ReasoningLevel[] = ['default', 'off', 'low', 'medium', 'high', 'xhigh'];
 
 export async function refreshChatState() {
 	try {
-		const data = await fetchJSON<{ models: ChatModel[]; default: string | null }>(
-			'/api/chats/models'
-		);
+		const data = await fetchJSON<{
+			models: ChatModel[];
+			default: string | null;
+			default_reasoning_level?: ReasoningLevel;
+		}>('/api/chats/models');
 		chatModels.set(data.models);
 		defaultModel.set(data.default);
+		defaultReasoningLevel.set(
+			REASONING_LEVELS.includes(data.default_reasoning_level as ReasoningLevel)
+				? (data.default_reasoning_level as ReasoningLevel)
+				: 'default'
+		);
 		chatEnabled.set(data.models.length > 0);
 	} catch {
 		chatEnabled.set(false);

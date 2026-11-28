@@ -943,6 +943,8 @@
 	"admin.compactTokenThreshold": "令牌阈值",
 	"admin.compactTokenThresholdUnit": "令牌",
 	"admin.compactTokenThresholdHint": "当估计上下文超过此限制时，旧消息将被摘要。默认值：80,000。",
+	"admin.reasoningLevel": "推理级别",
+	"admin.reasoningLevelHint": "新聊天的默认推理级别。",
 	"onboarding.welcomeTitle": "你的电脑，随处可用",
 	"onboarding.welcomeDesc": "从任何设备编写代码、管理并控制你的机器。",
 	"onboarding.getStarted": "开始 →",

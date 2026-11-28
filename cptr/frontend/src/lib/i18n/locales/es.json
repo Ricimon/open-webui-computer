@@ -943,6 +943,8 @@
 	"admin.compactTokenThreshold": "Umbral de tokens",
 	"admin.compactTokenThresholdUnit": "fichas",
 	"admin.compactTokenThresholdHint": "Los mensajes antiguos se resumen cuando el contexto estimado supera este límite. Predeterminado: 80.000.",
+	"admin.reasoningLevel": "Nivel de razonamiento",
+	"admin.reasoningLevelHint": "Nivel de razonamiento predeterminado para nuevos chats",
 	"onboarding.welcomeTitle": "Tu computadora, desde cualquier lugar",
 	"onboarding.welcomeDesc": "Programa, administra y controla tu máquina desde cualquier dispositivo.",
 	"onboarding.getStarted": "Comenzar →",

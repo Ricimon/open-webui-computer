@@ -27,6 +27,7 @@
 	import {
 		chatModels,
 		defaultModel,
+		defaultReasoningLevel,
 		setChatReadAt,
 		streamingChatTabs,
 		registerStreamingChat,
@@ -958,7 +959,7 @@
 		toolApprovalMode = get(defaultToolApprovalMode);
 		planMode = false;
 		requestParams = {};
-		reasoningLevel = 'default';
+		reasoningLevel = get(defaultReasoningLevel);
 		voiceModeEnabled = false;
 		compactKeepPercent = null;
 		compactTokenThreshold = null;

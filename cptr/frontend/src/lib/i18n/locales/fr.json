@@ -943,6 +943,8 @@
 	"admin.compactTokenThreshold": "Seuil de tokens",
 	"admin.compactTokenThresholdUnit": "jetons",
 	"admin.compactTokenThresholdHint": "Les messages anciens sont résumés lorsque le contexte estimé dépasse cette limite. Par défaut : 80 000.",
+	"admin.reasoningLevel": "Niveau de raisonnement",
+	"admin.reasoningLevelHint": "Niveau de raisonnement par défaut pour les nouveaux chats",
 	"onboarding.welcomeTitle": "Votre ordinateur, de partout",
 	"onboarding.welcomeDesc": "Codez, gérez et contrôlez votre machine depuis n’importe quel appareil.",
 	"onboarding.getStarted": "Commencer →",

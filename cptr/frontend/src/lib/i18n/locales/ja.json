@@ -943,6 +943,8 @@
 	"admin.compactTokenThreshold": "トークン閾値",
 	"admin.compactTokenThresholdUnit": "トークン",
 	"admin.compactTokenThresholdHint": "推定コンテキストがこの制限を超えると、古いメッセージが要約されます。デフォルト: 80,000。",
+	"admin.reasoningLevel": "推論レベル",
+	"admin.reasoningLevelHint": "新しいチャットのデフォルトの推論レベル。",
 	"onboarding.welcomeTitle": "あなたのコンピューターを、どこからでも",
 	"onboarding.welcomeDesc": "どのデバイスからでもマシンをコーディング、管理、制御できます。",
 	"onboarding.getStarted": "始める →",

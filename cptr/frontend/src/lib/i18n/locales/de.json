@@ -943,6 +943,8 @@
 	"admin.compactTokenThreshold": "Token-Schwellenwert",
 	"admin.compactTokenThresholdUnit": "Token",
 	"admin.compactTokenThresholdHint": "Ältere Nachrichten werden zusammengefasst, wenn der geschätzte Kontext diesen Grenzwert überschreitet. Standard: 80.000.",
+	"admin.reasoningLevel": "Überlegungsstufe",
+	"admin.reasoningLevelHint": "Standard-Überlegungsstufe für neue Chats",
 	"onboarding.welcomeTitle": "Dein Computer, von überall",
 	"onboarding.welcomeDesc": "Coden, verwalten und deine Maschine von jedem Gerät steuern.",
 	"onboarding.getStarted": "Loslegen →",

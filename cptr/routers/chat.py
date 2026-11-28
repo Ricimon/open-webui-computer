@@ -286,6 +286,17 @@ def invalidate_model_cache(app_state):
     app_state.MODELS = {}
 
 
+_REASONING_LEVELS = ("default", "off", "low", "medium", "high", "xhigh")
+
+
+def _normalize_reasoning_level(value: object) -> str:
+    """The configured default reasoning level for new chats.
+
+    Unset or invalid values fall back to 'default'.
+    """
+    return value if value in _REASONING_LEVELS else "default"
+
+
 @router.get("/models")
 async def get_models(request: Request):
     """Aggregate available models across all connections.
@@ -318,6 +329,7 @@ async def get_models(request: Request):
     models.extend(await get_available_agent_model_entries(request.app.state))
 
     default_model = await Config.get("chat.default_model")
+    default_reasoning_level = _normalize_reasoning_level(await Config.get("chat.reasoning_level"))
 
     # Filter out inactive models
     chat_models_config = await Config.get("chat.models") or {}
@@ -325,7 +337,11 @@ async def get_models(request: Request):
     if inactive:
         models = [m for m in models if m["id"] not in inactive]
 
-    return {"models": models, "default": default_model}
+    return {
+        "models": models,
+        "default": default_model,
+        "default_reasoning_level": default_reasoning_level,
+    }
 
 
 def _assistant_row_is_step_follow(message) -> bool:

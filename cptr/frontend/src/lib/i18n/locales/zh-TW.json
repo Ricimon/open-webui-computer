@@ -943,6 +943,8 @@
 	"admin.compactTokenThreshold": "令牌閾值",
 	"admin.compactTokenThresholdUnit": "令牌",
 	"admin.compactTokenThresholdHint": "當估計上下文超過此限制時，舊訊息將被摘要。預設值：80,000。",
+	"admin.reasoningLevel": "推理等級",
+	"admin.reasoningLevelHint": "新對話的預設推理等級。",
 	"onboarding.welcomeTitle": "你的電腦，隨處可用",
 	"onboarding.welcomeDesc": "從任何裝置編寫程式、管理並控制你的機器。",
 	"onboarding.getStarted": "開始 →",

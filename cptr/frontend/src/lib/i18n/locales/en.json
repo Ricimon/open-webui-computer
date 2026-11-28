@@ -1042,6 +1042,8 @@
 	"admin.compactTokenThreshold": "Token threshold",
 	"admin.compactTokenThresholdUnit": "tokens",
 	"admin.compactTokenThresholdHint": "Older messages are summarized when estimated context exceeds this limit. Default: 80,000.",
+	"admin.reasoningLevel": "Reasoning level",
+	"admin.reasoningLevelHint": "Default reasoning level for new chats",
 	"onboarding.welcomeTitle": "Your computer, from anywhere",
 	"onboarding.welcomeDesc": "Code, manage, and control your machine from any device.",
 	"onboarding.getStarted": "Get started →",

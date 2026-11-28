@@ -943,6 +943,8 @@
 	"admin.compactTokenThreshold": "Порог токенов",
 	"admin.compactTokenThresholdUnit": "токенов",
 	"admin.compactTokenThresholdHint": "Старые сообщения суммируются, когда расчётный контекст превышает этот лимит. По умолчанию: 80 000.",
+	"admin.reasoningLevel": "Уровень рассуждений",
+	"admin.reasoningLevelHint": "Уровень рассуждений по умолчанию для новых чатов.",
 	"onboarding.welcomeTitle": "Ваш компьютер, откуда угодно",
 	"onboarding.welcomeDesc": "Пишите код, управляйте и контролируйте машину с любого устройства.",
 	"onboarding.getStarted": "Начать →",
