@@ -758,6 +758,8 @@
 	"admin.audio.ttsAutoStreamHint": "Lê em voz alta cada resposta do assistente enquanto ela é transmitida, mesmo fora do modo de voz.",
 	"admin.audio.ttsKeyPlaceholder": "Deixe em branco para reutilizar a chave de STT",
 	"admin.audio.ttsVoice": "Voz",
+	"admin.audio.ttsLangVoices": "Vozes por idioma (JSON)",
+	"admin.audio.ttsLangVoicesHint": "Mapa JSON opcional do idioma detectado para o ID da voz, ex.: {\"es\":\"ef_dora\",\"ja\":\"jf_nezumi\"}. Para provedores com vozes específicas por idioma como o Kokoro; idiomas sem mapeamento usam a voz acima.",
 	"admin.audio.ttsFormat": "Formato",
 	"admin.audio.ttsPlaybackSpeed": "Velocidade de reprodução",
 	"admin.audio.ttsHint": "Compatível com a API audio/speech da OpenAI. Se nenhuma chave de texto para fala for definida, a chave de STT será reutilizada.",

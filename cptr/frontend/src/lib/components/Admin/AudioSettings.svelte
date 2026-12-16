@@ -23,12 +23,14 @@
 	let ttsApiKey = $state('');
 	let ttsModel = $state('tts-1');
 	let ttsVoice = $state('alloy');
+	let ttsLanguageVoices = $state('');
 	let ttsFormat = $state('mp3');
 	let ttsPlaybackSpeed = $state(1);
 	let ttsAutoStreamEnabled = $state(false);
 	let hasExistingTtsKey = $state(false);
 	let voiceModeSystemPrompt = $state('');
 	let voiceModeSttMode = $state<'browser' | 'provider'>('browser');
+	const TTS_LANG_VOICES_PLACEHOLDER = '{"en": "af_heart", "es": "ef_dora", "ja": "jf_nezumi"}';
 	const VOICE_MODE_SYSTEM_PROMPT_PLACEHOLDER =
 		'You are in voice mode. Keep responses brief, conversational, and easy to hear aloud. Prefer one or two short paragraphs. Ask at most one focused follow-up question when needed. Avoid long lists, code blocks, tables, and verbose explanations unless the user explicitly asks.';
 
@@ -47,6 +49,7 @@
 			ttsEnabled = config['audio.tts_enabled'] === true;
 			ttsModel = (config['audio.tts_model'] as string) || 'tts-1';
 			ttsVoice = (config['audio.tts_voice'] as string) || 'alloy';
+			ttsLanguageVoices = (config['audio.tts_language_voices'] as string) || '';
 			ttsFormat = (config['audio.tts_format'] as string) || 'mp3';
 			const speed = Number(config['audio.tts_playback_speed']);
 			ttsPlaybackSpeed = Number.isFinite(speed) ? Math.min(Math.max(speed, 0.5), 2) : 1;
@@ -72,6 +75,7 @@
 				'audio.tts_base_url': ttsBaseUrl,
 				'audio.tts_model': ttsModel,
 				'audio.tts_voice': ttsVoice,
+				'audio.tts_language_voices': ttsLanguageVoices,
 				'audio.tts_format': ttsFormat,
 				'audio.tts_playback_speed': ttsPlaybackSpeed,
 				'audio.tts_auto_stream_enabled': ttsAutoStreamEnabled,
@@ -288,6 +292,20 @@
 						class="w-full mt-1 h-7 px-2 rounded-lg text-xs bg-gray-100 dark:bg-white/6 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-white/8 outline-none focus:border-blue-400 dark:focus:border-blue-500 transition-colors"
 					/>
 				</div>
+				<div>
+					<label class="text-xs text-gray-600 dark:text-gray-400" for="tts-language-voices">
+						{$t('admin.audio.ttsLangVoices')}
+					</label>
+					<textarea
+						id="tts-language-voices"
+						bind:value={ttsLanguageVoices}
+						placeholder={TTS_LANG_VOICES_PLACEHOLDER}
+						class="w-full mt-1 px-2 py-1.5 rounded-lg text-xs bg-gray-100 dark:bg-white/6 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-white/8 outline-none focus:border-blue-400 dark:focus:border-blue-500 transition-colors resize-y min-h-16"
+					></textarea>
+				</div>
+				<p class="text-[0.6875rem] text-gray-400 dark:text-gray-600 -mt-1">
+					{$t('admin.audio.ttsLangVoicesHint')}
+				</p>
 				<div class="flex items-center justify-between">
 					<span class="text-xs text-gray-600 dark:text-gray-400">{$t('admin.audio.ttsFormat')}</span
 					>

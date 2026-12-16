@@ -758,6 +758,8 @@
 	"admin.audio.ttsAutoStreamHint": "Jede Assistentenantwort während des Streamings laut vorlesen, auch außerhalb des Sprachmodus.",
 	"admin.audio.ttsKeyPlaceholder": "Leer lassen, um den STT-Schlüssel wiederzuverwenden",
 	"admin.audio.ttsVoice": "Stimme",
+	"admin.audio.ttsLangVoices": "Sprachbezogene Stimmen (JSON)",
+	"admin.audio.ttsLangVoicesHint": "Optionale JSON-Zuordnung von erkannter Sprache zu Stimmerkennung, z. B. {\"es\":\"ef_dora\",\"ja\":\"jf_nezumi\"}. Für Anbieter mit sprachspezifischen Stimmen wie Kokoro; nicht abgebildete Sprachen verwenden die obere Stimme.",
 	"admin.audio.ttsFormat": "Dateiformat",
 	"admin.audio.ttsPlaybackSpeed": "Wiedergabegeschwindigkeit",
 	"admin.audio.ttsHint": "Kompatibel mit OpenAIs audio/speech API. Wenn kein Sprachausgabe-Schlüssel gesetzt ist, wird der STT-Schlüssel wiederverwendet.",

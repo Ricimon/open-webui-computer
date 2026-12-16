@@ -758,6 +758,8 @@
 	"admin.audio.ttsAutoStreamHint": "音声モード外でも、ストリーミング中のすべてのアシスタント応答を読み上げます。",
 	"admin.audio.ttsKeyPlaceholder": "STTキーを再利用する場合は空欄のままにします",
 	"admin.audio.ttsVoice": "音声",
+	"admin.audio.ttsLangVoices": "言語別ボイス(JSON)",
+	"admin.audio.ttsLangVoicesHint": "検出された言語→ボイスIDのJSONマップ(任意)。例: {\"es\":\"ef_dora\",\"ja\":\"jf_nezumi\"}。Kokoroのように言語固有のボイスを使う場合;未登録の言語は上のボイスにフォールバックします。",
 	"admin.audio.ttsFormat": "形式",
 	"admin.audio.ttsPlaybackSpeed": "再生速度",
 	"admin.audio.ttsHint": "OpenAI の audio/speech API と互換性があります。音声読み上げキーが未設定の場合は STT キーを再利用します。",

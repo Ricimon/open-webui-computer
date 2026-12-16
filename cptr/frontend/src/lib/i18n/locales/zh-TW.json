@@ -758,6 +758,8 @@
 	"admin.audio.ttsAutoStreamHint": "即使不在語音模式下，也會在串流傳輸時朗讀每則助理回應。",
 	"admin.audio.ttsKeyPlaceholder": "留空以重複使用 STT 金鑰",
 	"admin.audio.ttsVoice": "語音",
+	"admin.audio.ttsLangVoices": "語言對應聲音(JSON)",
+	"admin.audio.ttsLangVoicesHint": "選填 JSON 對應:偵測到的語言 → 聲音 ID,例如 {\"es\":\"ef_dora\",\"ja\":\"jf_nezumi\"}。適用於聲音按語言區分的供應商(如 Kokoro);未對應的語言會退回上方聲音。",
 	"admin.audio.ttsFormat": "格式",
 	"admin.audio.ttsPlaybackSpeed": "播放速度",
 	"admin.audio.ttsHint": "相容 OpenAI audio/speech API。若未設定文字轉語音金鑰，會重複使用 STT 金鑰。",

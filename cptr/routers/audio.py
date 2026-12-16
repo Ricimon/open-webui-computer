@@ -11,6 +11,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import tempfile
 from pathlib import Path
 
@@ -459,6 +460,63 @@ def _audio_media_type(fmt: str) -> str:
     }.get(fmt, "audio/mpeg")
 
 
+# Small per-language word sets for Latin-script TTS text. Scoring against them
+# is a cheap heuristic: it handles the languages Kokoro voices target (US/UK
+# English, Spanish, French, Italian, German, Brazilian Portuguese) without a
+# dependency; ties and unscorable text resolve to English.
+_TTS_LANG_WORDS: dict[str, tuple[str, ...]] = {
+    "en": ("the", "and", "you", "that", "this", "have", "with", "for", "not", "are", "was"),
+    "es": ("el", "la", "que", "por", "una", "los", "con", "para", "pero", "como", "está", "hola"),
+    "fr": ("les", "des", "est", "une", "pour", "dans", "avec", "pas", "vous", "cette", "très"),
+    "it": ("che", "non", "sono", "per", "come", "della", "questo", "anche", "solo", "alla"),
+    "de": ("der", "die", "und", "ist", "nicht", "eine", "mit", "auf", "für", "auch", "dann"),
+    "pt": ("não", "que", "para", "com", "uma", "mais", "você", "está", "obrigado", "também"),
+}
+
+
+def _detect_tts_language(text: str) -> str:
+    """Best-effort language detection for TTS voice selection.
+
+    Returns a lowercase ISO 639-1 code. Non-Latin scripts are detected by
+    Unicode ranges (Japanese kana, CJK, Hangul, Cyrillic, Arabic, Greek,
+    Hebrew, Devanagari). Latin-script text is scored against _TTS_LANG_WORDS;
+    English wins ties and unscorable text so providers default to their
+    English voice when detection is unsure.
+    """
+    kana = cjk = hangul = 0
+    other: dict[str, int] = {}
+    for ch in text:
+        cp = ord(ch)
+        if 0x4E00 <= cp <= 0x9FFF or 0x3400 <= cp <= 0x4DBF:
+            cjk += 1
+        elif 0x3041 <= cp <= 0x30FF:
+            kana += 1
+        elif 0xAC00 <= cp <= 0xD7A3 or 0x1100 <= cp <= 0x11FF:
+            hangul += 1
+        else:
+            for lang, lo, hi in (
+                ("ru", 0x0400, 0x04FF),
+                ("ar", 0x0600, 0x06FF),
+                ("el", 0x0370, 0x03FF),
+                ("he", 0x0590, 0x05FF),
+                ("hi", 0x0900, 0x097F),
+            ):
+                if lo <= cp <= hi:
+                    other[lang] = other.get(lang, 0) + 1
+    if kana:
+        return "ja"
+    if cjk:
+        return "zh"
+    if hangul:
+        return "ko"
+    if other:
+        return max(other, key=other.get)
+    words = re.findall(r"[a-zà-öø-ÿ]+", text.lower())
+    scores = {lang: sum(1 for w in words if w in stop) for lang, stop in _TTS_LANG_WORDS.items()}
+    best = max(scores, key=scores.get)
+    return best if scores[best] >= 2 else "en"
+
+
 @router.post("/speech")
 async def speech(request: Request, body: SpeechRequest):
     """Generate speech audio using an OpenAI-compatible TTS API."""
@@ -485,6 +543,22 @@ async def speech(request: Request, body: SpeechRequest):
     model = (await Config.get("audio.tts_model")) or "tts-1"
     voice = body.voice or (await Config.get("audio.tts_voice")) or "alloy"
     fmt = str((await Config.get("audio.tts_format")) or "mp3").lower()
+    # Providers like Kokoro-FastAPI have language-specific voices (af_heart,
+    # ef_dora, jf_nezumi...). When a language→voice map is configured, pick the
+    # voice for the detected text language; unmapped languages keep `voice`.
+    language = ""
+    lang_voices_raw = await Config.get("audio.tts_language_voices")
+    if lang_voices_raw:
+        try:
+            lang_voices = json.loads(str(lang_voices_raw))
+        except (TypeError, json.JSONDecodeError):
+            logger.warning("[speech] ignoring invalid audio.tts_language_voices JSON")
+            lang_voices = None
+        if isinstance(lang_voices, dict) and lang_voices:
+            language = _detect_tts_language(text)
+            mapped = lang_voices.get(language)
+            if isinstance(mapped, str) and mapped.strip():
+                voice = mapped.strip()
 
     payload = {
         "model": model,
@@ -507,6 +581,7 @@ async def speech(request: Request, body: SpeechRequest):
                 "model": model,
                 "voice": voice,
                 "format": fmt,
+                "language": language,
                 "text": text,
             }
         )
@@ -561,6 +636,7 @@ async def speech(request: Request, body: SpeechRequest):
                     "model": model,
                     "voice": voice,
                     "format": fmt,
+                    "language": language,
                     "content_type": _audio_media_type(str(fmt)),
                 }
             ),

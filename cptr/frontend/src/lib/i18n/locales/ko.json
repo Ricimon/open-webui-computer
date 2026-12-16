@@ -758,6 +758,8 @@
 	"admin.audio.ttsAutoStreamHint": "음성 모드가 아니어도 스트리밍되는 모든 어시스턴트 응답을 소리 내어 읽습니다.",
 	"admin.audio.ttsKeyPlaceholder": "STT 키를 재사용하려면 비워 두세요",
 	"admin.audio.ttsVoice": "음성",
+	"admin.audio.ttsLangVoices": "언어별 목소리(JSON)",
+	"admin.audio.ttsLangVoicesHint": "감지된 언어→목소리 ID JSON 맵(선택). 예: {\"es\":\"ef_dora\",\"ja\":\"jf_nezumi\"}. Kokoro처럼 언어별 고유 목소리를 쓰는 공급자에 사용; 매핑되지 않은 언어는 위 목소리로 대체됩니다.",
 	"admin.audio.ttsFormat": "형식",
 	"admin.audio.ttsPlaybackSpeed": "재생 속도",
 	"admin.audio.ttsHint": "OpenAI audio/speech API와 호환됩니다. 텍스트 음성 변환 키가 없으면 STT 키를 재사용합니다.",

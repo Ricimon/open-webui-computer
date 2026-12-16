@@ -758,6 +758,8 @@
 	"admin.audio.ttsAutoStreamHint": "Озвучивает каждый ответ ассистента во время потоковой передачи, даже вне голосового режима.",
 	"admin.audio.ttsKeyPlaceholder": "Оставьте пустым, чтобы повторно использовать ключ STT",
 	"admin.audio.ttsVoice": "Голос",
+	"admin.audio.ttsLangVoices": "Голоса по языкам (JSON)",
+	"admin.audio.ttsLangVoicesHint": "Необязательная JSON-карта «опознанный язык → ID голоса», напр. {\"es\":\"ef_dora\",\"ja\":\"jf_nezumi\"}. Для провайдеров с языковыми голосами, например Kokoro; для остальных языков используется голос выше.",
 	"admin.audio.ttsFormat": "Формат",
 	"admin.audio.ttsPlaybackSpeed": "Скорость воспроизведения",
 	"admin.audio.ttsHint": "Совместимо с API audio/speech OpenAI. Если ключ синтеза речи не задан, повторно используется ключ STT.",

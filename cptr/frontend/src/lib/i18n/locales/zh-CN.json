@@ -758,6 +758,8 @@
 	"admin.audio.ttsAutoStreamHint": "即使不在语音模式下，也会在流式传输时朗读每条助手响应。",
 	"admin.audio.ttsKeyPlaceholder": "留空以复用 STT 密钥",
 	"admin.audio.ttsVoice": "语音",
+	"admin.audio.ttsLangVoices": "语言对应声音(JSON)",
+	"admin.audio.ttsLangVoicesHint": "可选 JSON 映射:检测到的语言 → 声音 ID,例如 {\"es\":\"ef_dora\",\"ja\":\"jf_nezumi\"}。适用于声音按语言区分的提供商(如 Kokoro);未映射的语言回退到上方声音。",
 	"admin.audio.ttsFormat": "格式",
 	"admin.audio.ttsPlaybackSpeed": "播放速度",
 	"admin.audio.ttsHint": "兼容 OpenAI audio/speech API。如果未设置文本转语音密钥，将复用 STT 密钥。",

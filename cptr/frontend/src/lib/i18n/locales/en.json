@@ -857,6 +857,8 @@
 	"admin.audio.ttsAutoStreamHint": "Read every assistant response aloud as it streams, even outside voice mode.",
 	"admin.audio.ttsKeyPlaceholder": "Leave blank to reuse STT key",
 	"admin.audio.ttsVoice": "Voice",
+	"admin.audio.ttsLangVoices": "Language voices (JSON)",
+	"admin.audio.ttsLangVoicesHint": "Optional JSON map of detected language to voice ID, e.g. {\"es\":\"ef_dora\",\"ja\":\"jf_nezumi\"}. For providers with language-specific voices like Kokoro; unmapped languages fall back to the voice above.",
 	"admin.audio.ttsFormat": "Format",
 	"admin.audio.ttsPlaybackSpeed": "Playback speed",
 	"admin.audio.ttsHint": "Compatible with OpenAI's audio/speech API. If no TTS key is set, the STT key is reused.",
