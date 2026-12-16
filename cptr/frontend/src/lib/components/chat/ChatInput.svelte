@@ -148,6 +148,15 @@
 	let voiceCaptureStream: MediaStream | null = null;
 	let voiceCaptureChunks: Blob[] = [];
 	let voiceCaptureMimeType = 'audio/webm';
+	// Local end-of-speech detection for "Configured STT" mode (no Web Speech API).
+	let voiceVadContext: AudioContext | null = null;
+	let voiceVadRaf = 0;
+	let voiceVadLastVoicedAt = 0;
+	let voiceVadVoicedMs = 0;
+	let voiceVadRunning = false;
+	const VOICE_VAD_SILENCE_MS = 800; // Silence duration that ends an utterance.
+	const VOICE_VAD_MIN_VOICED_MS = 250; // Ignore utterances shorter than this (noise).
+	const VOICE_VAD_RMS_THRESHOLD = 0.012; // Normalized RMS (0..1) considered voiced.
 	let selectedSlashCommandIndex = $state(0);
 	let modelSelector: ModelSelector | undefined = $state();
 	const voiceModeAvailable = $derived(
@@ -773,6 +782,7 @@
 
 	function stopVoiceRecognition(stopCapture = true) {
 		clearVoiceRestartTimer();
+		stopVoiceSilenceDetection();
 		const recognition = voiceRecognition;
 		voiceRecognition = null;
 		voiceStopRequested = true;
@@ -791,13 +801,13 @@
 		return '';
 	}
 
-	async function startVoiceCapture() {
-		if (!workspace || voiceCaptureRecorder || typeof MediaRecorder === 'undefined') return;
+	async function startVoiceCapture(): Promise<MediaStream | null> {
+		if (!workspace || voiceCaptureRecorder || typeof MediaRecorder === 'undefined') return null;
 		try {
 			const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-			if (!voiceRecognition || !voiceListening) {
+			if (!voiceListening) {
 				stream.getTracks().forEach((track) => track.stop());
-				return;
+				return null;
 			}
 			const mimeType = chooseVoiceCaptureMimeType();
 			const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
@@ -809,10 +819,12 @@
 				if (event.data.size > 0) voiceCaptureChunks.push(event.data);
 			};
 			recorder.start();
+			return stream;
 		} catch {
 			voiceCaptureRecorder = null;
 			voiceCaptureStream = null;
 			voiceCaptureChunks = [];
+			return null;
 		}
 	}
 
@@ -852,6 +864,127 @@
 			filename: `voice-mode.${ext}`,
 			contentType
 		};
+	}
+
+	// ── "Configured STT" mode: local capture, no Web Speech API ─────────────
+	// The configured STT endpoint is the only recognizer. Audio is recorded
+	// locally, end-of-utterance is detected from silence in the local mic
+	// stream, and only the captured blob goes to /api/audio/transcribe —
+	// no audio ever reaches a browser speech-recognition API.
+
+	function startLocalVoiceListening() {
+		voiceStopRequested = false;
+		voiceListening = true;
+		voiceRearming = false;
+		void (async () => {
+			const stream = await startVoiceCapture();
+			if (!stream) {
+				if (voiceModeEnabled) {
+					// Mic unavailable while voice mode is on: same treatment as a
+					// Web Speech API permission denial — stop the mode.
+					voiceListening = false;
+					toast.error($t('voiceMemo.microphoneError'));
+					voiceModeEnabled = false;
+				}
+				return;
+			}
+			if (!voiceListening) {
+				// Session torn down (typed, toggled off) while getUserMedia pending.
+				voiceListening = false;
+				return;
+			}
+			void startVoiceSilenceDetection(stream);
+		})();
+	}
+
+	function startVoiceSilenceDetection(stream: MediaStream) {
+		if (voiceVadRunning || !voiceListening) return;
+		const AudioContextCtor = window.AudioContext || (window as any).webkitAudioContext;
+		if (!AudioContextCtor) return;
+		let context: AudioContext;
+		try {
+			context = new AudioContextCtor();
+		} catch {
+			return;
+		}
+		const analyser = context.createAnalyser();
+		analyser.fftSize = 2048;
+		context.createMediaStreamSource(stream).connect(analyser);
+		voiceVadContext = context;
+		voiceVadLastVoicedAt = performance.now();
+		voiceVadVoicedMs = 0;
+		voiceVadRunning = true;
+		const samples = new Uint8Array(analyser.fftSize);
+		let lastFrameAt = performance.now();
+		const loop = () => {
+			if (!voiceVadRunning) return;
+			const now = performance.now();
+			const frameMs = Math.max(0, now - lastFrameAt);
+			lastFrameAt = now;
+			analyser.getByteTimeDomainData(samples);
+			let sum = 0;
+			let count = 0;
+			for (let i = 0; i < samples.length; i += 4) {
+				const v = samples[i] - 128;
+				sum += v * v;
+				count++;
+			}
+			const rms = Math.sqrt(sum / count) / 128;
+			if (rms >= VOICE_VAD_RMS_THRESHOLD) {
+				voiceVadLastVoicedAt = now;
+				voiceVadVoicedMs += frameMs;
+			} else if (
+				voiceVadVoicedMs >= VOICE_VAD_MIN_VOICED_MS &&
+				now - voiceVadLastVoicedAt >= VOICE_VAD_SILENCE_MS
+			) {
+				// Silence after real speech: end the utterance. The capture stops
+				// before any response TTS can play, so the assistant is never
+				// recorded as the next user utterance.
+				voiceListening = false;
+				void onLocalEndOfSpeech();
+				return;
+			}
+			voiceVadRaf = requestAnimationFrame(loop);
+		};
+		voiceVadRaf = requestAnimationFrame(loop);
+	}
+
+	function stopVoiceSilenceDetection() {
+		voiceVadRunning = false;
+		if (voiceVadRaf) {
+			cancelAnimationFrame(voiceVadRaf);
+			voiceVadRaf = 0;
+		}
+		const context = voiceVadContext;
+		voiceVadContext = null;
+		if (context) void context.close().catch(() => {});
+	}
+
+	async function onLocalEndOfSpeech() {
+		stopVoiceSilenceDetection();
+		voiceWaitingForResponse = true;
+		voiceSawStreaming = false;
+		const capture = await stopVoiceCapture();
+		if (!capture) {
+			voiceListening = false;
+			scheduleVoiceRestart(500);
+			return;
+		}
+		let text = '';
+		try {
+			text = (await transcribeVoiceModeCapture(capture)).trim();
+		} catch (err: any) {
+			const detail = err?.message ? ` ${err.message}` : '';
+			toast.error(`${$t('chat.voiceProviderSttFailed')}${detail}`);
+		}
+		if (!text) {
+			voiceWaitingForResponse = false;
+			scheduleVoiceRestart(500);
+			return;
+		}
+		inputText = text;
+		await tick();
+		handleSubmit();
 	}
 
 	async function saveVoiceModeSttCapture(
@@ -894,6 +1027,10 @@
 		return (data?.text || '').trim();
 	}
 
+	function isProviderSttMode() {
+		return $voiceModeSttMode === 'provider';
+	}
+
 	function startVoiceRecognition() {
 		clearVoiceRestartTimer(false);
 		if (
@@ -907,6 +1044,11 @@
 			inputText.trim()
 		) {
 			voiceRearming = false;
+			return;
+		}
+
+		if (isProviderSttMode()) {
+			startLocalVoiceListening();
 			return;
 		}
 
@@ -940,7 +1082,7 @@
 			stopVoiceRecognition(false);
 			const capture = await capturePromise;
 			let text = browserText;
-			if ($voiceModeSttMode === 'provider' && capture) {
+			if (isProviderSttMode() && capture) {
 				try {
 					text = (await transcribeVoiceModeCapture(capture)) || browserText;
 				} catch (err: any) {
@@ -948,7 +1090,7 @@
 					toast.error(`${$t('chat.voiceProviderSttFallback')}${detail}`);
 					text = browserText;
 				}
-			} else if ($voiceModeSttMode === 'provider') {
+			} else if (isProviderSttMode()) {
 				toast.error($t('chat.voiceProviderSttNoAudio'));
 			} else if (capture) {
 				void saveVoiceModeSttCapture(capture, browserText);
