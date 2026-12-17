@@ -373,6 +373,9 @@ async def transcribe(
             raise HTTPException(502, detail)
         except httpx.ConnectError:
             raise HTTPException(502, "Could not connect to STT API")
+        except httpx.HTTPError as exc:
+            logger.warning("[transcribe] STT API error %s: %s", type(exc).__name__, exc)
+            raise HTTPException(502, f"STT API error: {type(exc).__name__}")
 
     # Large file: compress → split → transcribe chunks concurrently
     tmp_dir = tempfile.mkdtemp(prefix="cptr-stt-")
@@ -426,6 +429,9 @@ async def transcribe(
         raise HTTPException(502, f"STT API error: {exc.response.status_code}")
     except httpx.ConnectError:
         raise HTTPException(502, "Could not connect to STT API")
+    except httpx.HTTPError as exc:
+        logger.warning("[transcribe] STT API error %s: %s", type(exc).__name__, exc)
+        raise HTTPException(502, f"STT API error: {type(exc).__name__}")
     except RuntimeError as exc:
         raise HTTPException(400, str(exc))
     finally:
@@ -617,6 +623,9 @@ async def speech(request: Request, body: SpeechRequest):
         raise HTTPException(502, f"TTS API error: {exc.response.status_code}")
     except httpx.ConnectError:
         raise HTTPException(502, "Could not connect to TTS API")
+    except httpx.HTTPError as exc:
+        logger.warning("[speech] TTS API error %s: %s", type(exc).__name__, exc)
+        raise HTTPException(502, f"TTS API error: {type(exc).__name__}")
 
     if not resp.content:
         raise HTTPException(502, "TTS API returned empty audio.")
