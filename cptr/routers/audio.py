@@ -235,7 +235,12 @@ async def _transcribe_chunk(
             data={"model": model},
         )
         resp.raise_for_status()
-    return resp.json().get("text", "")
+    text = resp.json().get("text", "")
+    # whisper.cpp signals "no speech detected" with this sentinel; it is not
+    # transcript content, so map it to empty text.
+    if isinstance(text, str) and text.strip() in ("[BLANK AUDIO]", "[BLANK_AUDIO]"):
+        return ""
+    return text
 
 
 @router.post("/transcribe")
