@@ -554,17 +554,20 @@ async def speech(request: Request, body: SpeechRequest):
     # voice for the detected text language; unmapped languages keep `voice`.
     language = ""
     lang_voices_raw = await Config.get("audio.tts_language_voices")
-    if lang_voices_raw:
+    lang_voices = None
+    if isinstance(lang_voices_raw, dict):
+        # Stored as a real JSON object (e.g. written via the API), not a string.
+        lang_voices = lang_voices_raw
+    elif lang_voices_raw:
         try:
             lang_voices = json.loads(str(lang_voices_raw))
         except (TypeError, json.JSONDecodeError):
             logger.warning("[speech] ignoring invalid audio.tts_language_voices JSON")
-            lang_voices = None
-        if isinstance(lang_voices, dict) and lang_voices:
-            language = _detect_tts_language(text)
-            mapped = lang_voices.get(language)
-            if isinstance(mapped, str) and mapped.strip():
-                voice = mapped.strip()
+    if isinstance(lang_voices, dict) and lang_voices:
+        language = _detect_tts_language(text)
+        mapped = lang_voices.get(language)
+        if isinstance(mapped, str) and mapped.strip():
+            voice = mapped.strip()
 
     payload = {
         "model": model,

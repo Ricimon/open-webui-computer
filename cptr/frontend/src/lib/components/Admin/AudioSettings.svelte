@@ -49,7 +49,15 @@
 			ttsEnabled = config['audio.tts_enabled'] === true;
 			ttsModel = (config['audio.tts_model'] as string) || 'tts-1';
 			ttsVoice = (config['audio.tts_voice'] as string) || 'alloy';
-			ttsLanguageVoices = (config['audio.tts_language_voices'] as string) || '';
+			// The value may be a real JSON object if it was written via the API
+			// instead of this form; render it as its JSON string, not [object Object].
+			const langVoicesRaw = config['audio.tts_language_voices'];
+			ttsLanguageVoices =
+				typeof langVoicesRaw === 'string'
+					? langVoicesRaw
+					: langVoicesRaw
+						? JSON.stringify(langVoicesRaw)
+						: '';
 			ttsFormat = (config['audio.tts_format'] as string) || 'mp3';
 			const speed = Number(config['audio.tts_playback_speed']);
 			ttsPlaybackSpeed = Number.isFinite(speed) ? Math.min(Math.max(speed, 0.5), 2) : 1;
