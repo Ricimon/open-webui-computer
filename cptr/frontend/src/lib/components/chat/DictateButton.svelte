@@ -14,6 +14,8 @@
 	let mediaStream: MediaStream | null = null;
 	let mediaChunks: BlobPart[] = [];
 
+	const active = $derived(recording || transcribing);
+
 	function chooseDictationMimeType(): string {
 		if (typeof MediaRecorder === 'undefined') return '';
 		for (const type of ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4']) {
@@ -154,8 +156,8 @@
 <button
 	type="button"
 	class="flex items-center justify-center rounded-full p-1 transition-colors duration-100
-		{recording || transcribing
-		? 'text-gray-400 dark:text-gray-500 bg-gray-50 dark:bg-white/5'
+		{active
+		? 'bg-black text-white dark:bg-white dark:text-black'
 		: 'text-gray-400 dark:text-gray-500 hover:text-gray-600 dark:hover:text-gray-400 hover:bg-gray-50 dark:hover:bg-white/5'}"
 	onclick={toggle}
 >
@@ -168,7 +170,7 @@
 		stroke-linecap="round"
 		stroke-linejoin="round"
 	>
-		<rect x="9" y="2" width="6" height="12" rx="3" />
+		<rect x="9" y="2" width="6" height="12" rx="3" fill={active ? 'currentColor' : 'none'} />
 		<path d="M5 10a7 7 0 0 0 14 0" />
 		<line x1="12" y1="19" x2="12" y2="22" />
 		<line x1="8" y1="22" x2="16" y2="22" />
