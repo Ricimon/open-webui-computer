@@ -28,7 +28,9 @@ Changes compared to upstream:
 - Reduced first-time workspace load latency by lazily subscribing directory watchers rather than subscribing all watchers recursively.
 - Well-known instruction files (`AGENTS.md`, `AGENT.md`, `MEMORY.md`, `CLAUDE.md`) are searched for recursively upwards in a workspace.
 - Improved browser performance for long-running conversations.
-- `curl`, `ripgrep`, and `unzip` are added as apt-installed commands to the `Dockerfile`.
+- `curl`, `ripgrep`, and `unzip` are added as apt-installed commands to the `Dockerfile`.'
+- Remove browser speech API usage when speech detection is set to configured STT.
+- Add voice map config used with input language detection.
 
 This fork has an accompanying article describing how it interfaces with a local AI setup. Read it here:  
 https://www.ricimon.com/setting-up-a-local-ai-workspace/
